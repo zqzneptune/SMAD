@@ -1,23 +1,23 @@
 ---
 title: "SMAD Quick Start"
 author: 
-- name: "Qingzhou Zhang"
-  email: zqzneptune@hotmail.com
+-   name: "Qingzhou Zhang"
+    email: zqzneptune@hotmail.com
 date: "`r Sys.Date()`"
 package: SMAD
 output: 
-  BiocStyle::html_document:
-    toc_float: true
+    BiocStyle::html_document:
+        toc_float: true
 vignette: >
-  %\VignetteIndexEntry{SMAD Quick Start}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
+    %\VignetteIndexEntry{SMAD Quick Start}
+    %\VignetteEngine{knitr::rmarkdown}
+    %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
-     collapse = TRUE,
-     comment = "#>"
+    collapse = TRUE,
+    comment = "#>"
 )
 ```
 
@@ -65,29 +65,30 @@ scoreCompPASS <- CompPASS(TestDatInput)
 head(scoreCompPASS)
 ```
 
-Based on the scores, bait-prey interactions could be ranked and ready for downstream analyses.
+Based on the scores, bait-prey interactions could be ranked and ready for
+downstream analyses.
 
-```{r CompPASS_output_figure, echo=FALSE, fig.height=7, fig.width=7, message=FALSE, warning=FALSE, paged.print=FALSE}
+```{r CompPASS_output_figure, echo=FALSE, fig.height=7, fig.width=7}
 par(mfrow = c(2, 2))
 plot(sort(scoreCompPASS$scoreZ, decreasing = TRUE),
-     pch = 16,
-     xlab = "Ranked bait-prey interactions",
-     ylab = "Z-score"
+    pch = 16,
+    xlab = "Ranked bait-prey interactions",
+    ylab = "Z-score"
 )
 plot(sort(scoreCompPASS$scoreS, decreasing = TRUE),
-     pch = 16,
-     xlab = "Ranked bait-prey interactions",
-     ylab = "S-score"
+    pch = 16,
+    xlab = "Ranked bait-prey interactions",
+    ylab = "S-score"
 )
 plot(sort(scoreCompPASS$scoreD, decreasing = TRUE),
-     pch = 16,
-     xlab = "Ranked bait-prey interactions",
-     ylab = "D-score"
+    pch = 16,
+    xlab = "Ranked bait-prey interactions",
+    ylab = "D-score"
 )
 plot(sort(scoreCompPASS$scoreWD, decreasing = TRUE),
-     pch = 16,
-     xlab = "Ranked bait-prey interactions",
-     ylab = "WD-score"
+    pch = 16,
+    xlab = "Ranked bait-prey interactions",
+    ylab = "WD-score"
 )
 ```
 
@@ -107,15 +108,16 @@ scoreHG <- HG(TestDatInput)
 head(scoreHG)
 ```
 
-```{r HG_output_figure, echo=FALSE, fig.height=7, fig.width=7, message=FALSE, warning=FALSE, paged.print=FALSE}
+```{r HG_output_figure, echo=FALSE, fig.height=7, fig.width=7}
 plot(sort(scoreHG$HG, decreasing = TRUE),
-     pch = 16,
-     xlab = "Ranked prey-prey interactions",
-     ylab = "HGscore"
+    pch = 16,
+    xlab = "Ranked prey-prey interactions",
+    ylab = "HGscore"
 )
 ```
 
-Noted that HG scoring implements matrix models which leads to significant increase of inferred protein-protein interactions.
+Note that HG scoring implements matrix models, which leads to a large
+increase in the number of inferred protein-protein interactions.
 
 # Session information
 

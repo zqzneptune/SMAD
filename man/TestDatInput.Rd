@@ -19,7 +19,7 @@ apoptosis as bait proteins
   \item idRun A unique identifier for one AP-MS run
   \item idBait A unique identifier for the bait protein
   \item idPrey A unique identifier for the prey protein
-  \item countPrey Sepctra/Peptider count for the prey protein
+  \item countPrey Spectral/peptide count for the prey protein
   \item lenPrey Protein length for the prey protein
 }
 }

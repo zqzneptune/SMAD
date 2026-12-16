@@ -50,71 +50,53 @@
 
 
 HG <- function(datInput) {
-    colInput <-
-        c("idRun", "idPrey", "countPrey", "lenPrey")
-    
-    if(!is.data.frame(datInput)){
-        stop("Input data should be data.frame")
-    }
-    
-    if(!all(colInput %in% colnames(datInput))){
-        missingCol <-
-            setdiff(colInput, 
-                    colnames(datInput)[match(colInput, colnames(datInput))])
-        stop("Input data missing: ", paste(missingCol, collapse = ", "))
-    }
-    datCnt <- 
-        datInput %>% 
-        mutate(`NormalSpec` = `countPrey`/`lenPrey`) %>% 
-        group_by(`idRun`) %>% 
-        mutate(`SumNS` = sum(`NormalSpec`)) %>% 
-        mutate(`NSAF` = `NormalSpec`/`SumNS`) %>% 
-        group_by(`idRun`) %>% 
-        mutate(`NormalNSAF` = `NSAF`/min(`NSAF`)) %>% 
+    .checkInput(datInput, c("idRun", "idPrey", "countPrey", "lenPrey"))
+    datPPI <- .hgPairTn(datInput)
+    colTn <- c("UniprotID", "ppiTN")
+    tnProtein <-
+        bind_rows(setNames(datPPI[, c("InteractorA", "ppiTN")], colTn),
+            setNames(datPPI[, c("InteractorB", "ppiTN")], colTn)) %>%
+        group_by(`UniprotID`) %>%
+        summarise(minTn = sum(`ppiTN`))
+    sumMinTnInteractorA <- setNames(tnProtein, c("InteractorA", "tnA"))
+    sumMinTnInteractorB <- setNames(tnProtein, c("InteractorB", "tnB"))
+    scorePPI <-
+        datPPI %>%
+        left_join(., sumMinTnInteractorA, by = "InteractorA") %>%
+        left_join(., sumMinTnInteractorB, by = "InteractorB") %>%
+        mutate(`PPI` = paste(`InteractorA`, `InteractorB`, sep = "~")) %>%
+        mutate(`NMinTn` = sum(tnProtein$minTn) / 2) %>%
+        ## P(X >= k) with X ~ Hypergeometric(N, n, m), as in Hart et al. (2007)
+        mutate(`HG` = -phyper(`ppiTN` - 1, `tnA`, `NMinTn` - `tnA`,
+            `tnB`, lower.tail = FALSE, log.p = TRUE))
+    return(scorePPI)
+}
+
+## NSAF-based shared counts of each co-occurring prey pair: a data.frame with
+## columns InteractorA, InteractorB (A < B) and ppiTN (> 0).
+.hgPairTn <- function(datInput) {
+    datCnt <-
+        datInput %>%
+        mutate(`NormalSpec` = `countPrey` / `lenPrey`) %>%
+        group_by(`idRun`) %>%
+        mutate(`SumNS` = sum(`NormalSpec`)) %>%
+        mutate(`NSAF` = `NormalSpec` / `SumNS`) %>%
+        group_by(`idRun`) %>%
+        mutate(`NormalNSAF` = `NSAF` / min(`NSAF`)) %>%
         mutate(`Tn` = as.integer(sqrt(`NormalNSAF`)))
-    d <- spread(datCnt[, c("idRun", "idPrey", "Tn")], 
-                `idRun`, `Tn`)
+    d <- spread(datCnt[, c("idRun", "idPrey", "Tn")], `idRun`, `Tn`)
     g <- as.matrix(d[, -1])
     g[is.na(g)] <- 0
     g <- t(g)
     colnames(g) <- d$idPrey
-    pps <- 
-        .pairs2(colnames(g))
+    pps <- .pairs2(colnames(g))
     PPN <- .GetPPN(g)
     CppPPN <- PPN[lower.tri(PPN, diag = FALSE)]
     keep <- CppPPN != 0
-    datPPI <- data.frame(`InteractorA` = pps[keep, 1],
-                         `InteractorB` = pps[keep, 2],
-                         `ppiTN` = CppPPN[keep],
-                         stringsAsFactors = FALSE)
-    tnInteractorA <- 
-        datPPI[, c("InteractorA", "ppiTN")]
-    colnames(tnInteractorA) <- 
-        c("UniprotID", "ppiTN")
-    tnInteractorB <- 
-        datPPI[, c("InteractorB", "ppiTN")]
-    colnames(tnInteractorB) <- 
-        c("UniprotID", "ppiTN")
-    tnProtein <- 
-        bind_rows(tnInteractorA, tnInteractorB) %>% 
-        group_by(`UniprotID`) %>% 
-        summarise(minTn = sum(`ppiTN`))
-    sumMinTnInteractorA <- 
-        tnProtein
-    colnames(sumMinTnInteractorA) <- 
-        c("InteractorA", "tnA")
-    sumMinTnInteractorB <- 
-        tnProtein
-    colnames(sumMinTnInteractorB) <- 
-        c("InteractorB", "tnB")
-    scorePPI <- 
-        datPPI %>% 
-        left_join(., sumMinTnInteractorA, by = "InteractorA") %>% 
-        left_join(., sumMinTnInteractorB, by = "InteractorB") %>% 
-        mutate(`PPI` = paste(`InteractorA`, `InteractorB`, sep = "~")) %>% 
-        mutate(`NMinTn` = sum(tnProtein$minTn)/2) %>% 
-        ## P(X >= k) with X ~ Hypergeometric(N, n, m), as in Hart et al. (2007)
-        mutate(`HG` = -phyper(`ppiTN` - 1, `tnA`, `NMinTn` - `tnA`, 
-                                `tnB`, lower.tail = FALSE, log.p = TRUE))
-    return(scorePPI)
+    data.frame(
+        `InteractorA` = pps[keep, 1],
+        `InteractorB` = pps[keep, 2],
+        `ppiTN` = CppPPN[keep],
+        stringsAsFactors = FALSE
+    )
 }

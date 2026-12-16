@@ -82,14 +82,7 @@ PE <- function(datInput, rBait = 0.37, cntPseudo = 1) {
 
 # ── Input validation ──────────────────────────────────────────────────────────
 .PE_validate_input <- function(datInput) {
-    required <- c("idRun", "idBait", "idPrey")
-    if (!is.data.frame(datInput)) {
-        stop("Input data should be a data.frame")
-    }
-    missing <- setdiff(required, colnames(datInput))
-    if (length(missing)) {
-        stop("Input data missing columns: ", paste(missing, collapse = ", "))
-    }
+    .checkInput(datInput, c("idRun", "idBait", "idPrey"))
 }
 
 # ── Prey frequencies (Eq. 9) ─────────────────────────────────────────────────
@@ -176,13 +169,15 @@ PE <- function(datInput, rBait = 0.37, cntPseudo = 1) {
     dS[, s := log10((rBait + (1 - rBait) * p) / p)]
     dS[, BP := paste(idBait, idPrey, sep = ":")]
 
-    # Aggregate observed s over runs (cntBP = number of observations, sSum = sum)
+    # Aggregate observed s over runs
+    # (cntBP = number of observations, sSum = sum)
     pkSU <- dS[, .(cntBP = .N, sSum = sum(s)), by = BP]
 
     # Full bait × prey space (only bait proteins × all unique preys)
     allBaits <- unique(dt$idBait)
     allPreys <- unique(dt$idPrey)
-    spacePk <- data.table::CJ(idBait = allBaits, idPrey = allPreys)[idBait != idPrey]
+    spacePk <- data.table::CJ(idBait = allBaits, idPrey = allPreys)
+    spacePk <- spacePk[idBait != idPrey]
     spacePk[, BP := paste(idBait, idPrey, sep = ":")]
 
     spacePk <- merge(spacePk, pkSU, by = "BP", all.x = TRUE)
@@ -190,7 +185,8 @@ PE <- function(datInput, rBait = 0.37, cntPseudo = 1) {
     spacePk[is.na(cntBP), cntBP := 0L]
     spacePk[is.na(sSum), sSum := 0]
 
-    # nonBP runs = total bait runs − runs where prey was observed (Eq. 7 contribution)
+    # nonBP runs = total bait runs - runs where prey was observed
+    # (Eq. 7 contribution)
     spacePk[, finalS := sSum + (cntBait - cntBP) * log1mr]
 
     # Both tables are keyed bait:prey. The output's BP column (A:B) picks up

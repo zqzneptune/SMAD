@@ -11,13 +11,14 @@ Hart(datInput)
 Each row represent one unique protein captured in one pull-down experiment.}
 }
 \value{
-A dataframe consists of pairwise combindation of preys identified in 
-the input with Hart scores indicating interacting probabilities computed from 
-negative log transformed Hypergeometric test P-values.
+A dataframe of pairwise combinations of preys identified in the
+input, with Hart scores indicating interacting probabilities computed from
+negative log transformed hypergeometric test P-values.
 }
 \description{
 Hart
-Scoring algorithm based on a hypergeometric distribution error model (Hart et al.,2007).
+Scoring algorithm based on a hypergeometric distribution error model
+(Hart et al.,2007).
 }
 \examples{
 data(TestDatInput)

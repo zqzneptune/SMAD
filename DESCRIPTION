@@ -13,7 +13,7 @@ License: MIT + file LICENSE
 URL: https://github.com/zqzneptune/SMAD, https://zqzneptune.github.io/SMAD/
 BugReports: https://github.com/zqzneptune/SMAD/issues
 Depends: 
-    R (>= 4.5.0)
+    R (>= 4.6.0)
 Imports: 
     data.table,
     dplyr,

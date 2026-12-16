@@ -66,13 +66,7 @@
 
 CompPASS <- function(datInput) {
     colInput <- c("idRun", "idBait", "idPrey", "countPrey")
-    if (!is.data.frame(datInput)) {
-        stop("Input data should be data.frame")
-    }
-    missingCol <- setdiff(colInput, colnames(datInput))
-    if (length(missingCol)) {
-        stop("Input data missing: ", paste(missingCol, collapse = ", "))
-    }
+    .checkInput(datInput, colInput)
 
     dt <- data.table::as.data.table(datInput[, colInput])
     k <- data.table::uniqueN(dt$idBait)
@@ -88,29 +82,31 @@ CompPASS <- function(datInput) {
 
     ## Average TSC over all runs of the bait (undetected runs count as 0),
     ## number of runs with the prey, and replicate entropy.
-    st <- tsc[, list(AvePSM = sum(tsc) / nRun[1L],
-                     p = sum(tsc > 0),
-                     Entropy = .runEntropy(tsc, nRun[1L])),
-              by = c("idBait", "idPrey")]
+    st <- tsc[, list(
+        AvePSM = sum(tsc) / nRun[1L],
+        p = sum(tsc > 0),
+        Entropy = .runEntropy(tsc, nRun[1L])
+    ), by = c("idBait", "idPrey")]
     st <- st[st$p > 0, ]
 
     ## Per-prey statistics over all k baits, with 0 for baits without it.
-    st[, `:=`(f = .N,
-              Mean = sum(AvePSM) / k),
-       by = "idPrey"]
+    st[, `:=`(f = .N, Mean = sum(AvePSM) / k), by = "idPrey"]
     st[, SD := sqrt((sum((AvePSM - Mean)^2) + (k - f) * Mean^2) / (k - 1)),
-       by = "idPrey"]
+        by = "idPrey"]
 
-    st[, `:=`(scoreZ = (AvePSM - Mean) / SD,
-              scoreS = sqrt(AvePSM * k / f),
-              scoreD = sqrt(AvePSM * (k / f)^p),
-              scoreWD = sqrt(AvePSM * ((k / f) * (SD / Mean))^p))]
+    st[, `:=`(
+        scoreZ = (AvePSM - Mean) / SD,
+        scoreS = sqrt(AvePSM * k / f),
+        scoreD = sqrt(AvePSM * (k / f)^p),
+        scoreWD = sqrt(AvePSM * ((k / f) * (SD / Mean))^p)
+    )]
     wd <- st$scoreWD[is.finite(st$scoreWD)]
     st[, scoreWD := scoreWD / unname(stats::quantile(wd, 0.98))]
 
     data.table::setorder(st, idBait, idPrey)
-    as.data.frame(st[, c("idBait", "idPrey", "AvePSM", "scoreZ", "scoreS",
-                         "scoreD", "Entropy", "scoreWD")])
+    colOut <- c("idBait", "idPrey", "AvePSM", "scoreZ", "scoreS", "scoreD",
+        "Entropy", "scoreWD")
+    as.data.frame(st[, colOut, with = FALSE])
 }
 
 ## Shannon entropy (bits) of one prey's TSC over the n runs of a bait, with

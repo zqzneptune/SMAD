@@ -17,7 +17,8 @@ the input with DICE scores.
 }
 \description{
 DICE
-The Dice coefficient is used to score the interaction affinity between two proteins.
+The Dice coefficient is used to score the interaction affinity between two
+proteins.
 }
 \examples{
 data(TestDatInput)

@@ -1,5 +1,6 @@
 #' DICE
-#' The Dice coefficient is used to score the interaction affinity between two proteins. 
+#' The Dice coefficient is used to score the interaction affinity between two
+#' proteins.
 #'
 #' @title DICE
 #' @param datInput A dataframe with column names: idRun, idPrey.
@@ -29,19 +30,7 @@
 
 
 DICE <- function(datInput) {
-    colInput <-
-        c("idRun", "idPrey")
-    
-    if(!is.data.frame(datInput)){
-        stop("Input data should be data.frame")
-    }
-    
-    if(!all(colInput %in% colnames(datInput))){
-        missingCol <-
-            setdiff(colInput, 
-                    colnames(datInput)[match(colInput, colnames(datInput))])
-        stop("Input data missing: ", paste(missingCol, collapse = ", "))
-    }
+    .checkInput(datInput, c("idRun", "idPrey"))
     datCnt <-
         unique(datInput[, c("idRun", "idPrey")])
     datCnt[, "Tn"] <- 1
@@ -56,11 +45,12 @@ DICE <- function(datInput) {
         .pairs2(d$idPrey)
     ppDice <- 
         datDice[lower.tri(datDice, diag = FALSE)]
-    datPPI <- 
-        data.frame(`InteractorA` = pps[, 1],
-                   `InteractorB` = pps[, 2],
-                   `DICE` = ppDice,
-                   stringsAsFactors = FALSE)
+    datPPI <- data.frame(
+        `InteractorA` = pps[, 1],
+        `InteractorB` = pps[, 2],
+        `DICE` = ppDice,
+        stringsAsFactors = FALSE
+    )
     datPPI[, "PPI"] <-
         paste(datPPI$InteractorA, datPPI$InteractorB, sep = "~")
     return(datPPI)

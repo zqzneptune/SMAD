@@ -12,3 +12,15 @@
     idx <- RcppAlgos::comboGeneral(length(v), 2L)
     matrix(v[idx], ncol = 2L)
 }
+
+## Stop unless `datInput` is a data.frame holding all columns in `colInput`.
+.checkInput <- function(datInput, colInput) {
+    if (!is.data.frame(datInput)) {
+        stop("Input data should be data.frame")
+    }
+    missingCol <- setdiff(colInput, colnames(datInput))
+    if (length(missingCol)) {
+        stop("Input data missing: ", paste(missingCol, collapse = ", "))
+    }
+    invisible(TRUE)
+}
