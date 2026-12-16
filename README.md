@@ -1,5 +1,6 @@
 # SMAD: Statistical Modelling of AP-MS Data
 
+[![R-CMD-check](https://github.com/zqzneptune/SMAD/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/zqzneptune/SMAD/actions/workflows/R-CMD-check.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 **SMAD** is an R package designed for the statistical analysis of Affinity Purification–Mass Spectrometry (AP-MS) data. It implements several widely-used algorithms to compute confidence scores, helping researchers distinguish *bona fide* protein-protein interactions (PPI) from non-specific background noise.
@@ -13,17 +14,18 @@
 
 ## Installation
 
-You can install the development version of **SMAD** from GitHub using `devtools` or `remotes`:
+Install the released version from [Bioconductor](https://bioconductor.org/packages/SMAD):
 
 ```r
-# Install devtools if not already installed
-if (!requireNamespace("devtools", quietly = TRUE)) install.packages("devtools")
+if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+BiocManager::install("SMAD")
+```
 
-# Install SMAD
-devtools::install_github("zqzneptune/SMAD")
+Or the development version from GitHub:
 
-# Load the package
-library(SMAD)
+```r
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("zqzneptune/SMAD")
 ```
 
 ## Input Data Format
@@ -31,8 +33,8 @@ library(SMAD)
 To ensure compatibility with SMAD scoring functions, your input `data.frame` should follow a specific structure. You can explore the built-in demo dataset:
 
 ```r
-data(TestDataInput)
-head(TestDataInput)
+data(TestDatInput)
+head(TestDatInput)
 ```
 
 ### Required Columns
@@ -45,16 +47,17 @@ head(TestDataInput)
 | **countPrey** | Spectral counts (or peptide counts) for the prey protein. |
 | **lenPrey** | Protein sequence length of the prey (required for HGScore/NSAF). |
 
-> **Note on Replicates:** If you have biological or technical duplicates, ensure the `idRun` is unique (e.g., append suffixes like `_A`, `_B`). The combination of `idRun` and `idBait` should uniquely identify a single purification.
+> **Note on Replicates:** If you have biological or technical duplicates, ensure the `idRun` is unique (e.g., append suffixes like `_A`, `_B`). The combination of `idRun` and `idBait` should uniquely identify a single purification. `CompPASS()` treats runs that share a bait as replicates of that bait.
 
 ---
 
 ## Available Scoring Algorithms
 
 ### 1. CompPASS
-The **Comparative Proteomic Analysis Software Suite (CompPASS)** uses a "spoke model" to identify high-confidence interactions. It outputs several metrics, including **Z-score, S-score, D-score, and WD-score**. This implementation is optimized for performance based on the BioPlex pipeline.
+The **Comparative Proteomic Analysis Software Suite (CompPASS)** uses a "spoke model" to identify high-confidence interactions. It outputs the average spectral count, **Z-score, S-score, D-score, WD-score** and the replicate entropy used in BioPlex, implemented from the published formulas (Sowa et al., 2009; Behrends et al., 2010; Huttlin et al., 2015). It needs at least two baits.
 
 *   **Required columns:** `idRun`, `idBait`, `idPrey`, `countPrey`.
+*   **Output columns:** `AvePSM`, `scoreZ`, `scoreS`, `scoreD`, `Entropy`, `scoreWD`.
 *   **Usage:** `datScore <- CompPASS(datInput)`
 
 ### 2. DICE
@@ -89,13 +92,13 @@ The **PE score** incorporates both spoke and matrix models to calculate an inter
 library(SMAD)
 
 # Load example data
-data(TestDataInput)
+data(TestDatInput)
 
 # Run CompPASS scoring
-results <- CompPASS(TestDataInput)
+results <- CompPASS(TestDatInput)
 
 # View top-scoring interactions based on WD-score
-head(results[order(results$WD, decreasing = TRUE), ])
+head(results[order(results$scoreWD, decreasing = TRUE), ])
 ```
 
 ## License
@@ -104,8 +107,9 @@ Released under the [MIT License](https://opensource.org/licenses/MIT).
 
 ## References
 1.  **CompPASS:** [Sowa et al., 2009 (Cell)](https://doi.org/10.1016/j.cell.2009.04.042)
-2.  **BioPlex:** [Huttlin et al., 2015 (Cell)](https://doi.org/10.1016/j.cell.2015.06.043)
-3.  **Hart Scoring:** [Hart et al., 2007 (BMC Bioinformatics)](https://doi.org/10.1186/1471-2105-8-236)
-4.  **HGScore:** [Guruharsha et al., 2011 (Cell)](https://doi.org/10.1016/j.cell.2011.08.047)
-5.  **DICE:** [Zhang et al., 2008 (Bioinformatics)](https://doi.org/10.1093/bioinformatics/btn036)
-6.  **PE Score:** [Collins et al., 2007 (MCP)](https://doi.org/10.1074/mcp.M600381-MCP200)
+2.  **WD-score:** [Behrends et al., 2010 (Nature)](https://doi.org/10.1038/nature09204)
+3.  **BioPlex:** [Huttlin et al., 2015 (Cell)](https://doi.org/10.1016/j.cell.2015.06.043)
+4.  **Hart Scoring:** [Hart et al., 2007 (BMC Bioinformatics)](https://doi.org/10.1186/1471-2105-8-236)
+5.  **HGScore:** [Guruharsha et al., 2011 (Cell)](https://doi.org/10.1016/j.cell.2011.08.047)
+6.  **DICE:** [Zhang et al., 2008 (Bioinformatics)](https://doi.org/10.1093/bioinformatics/btn036)
+7.  **PE Score:** [Collins et al., 2007 (MCP)](https://doi.org/10.1074/mcp.M600381-MCP200)

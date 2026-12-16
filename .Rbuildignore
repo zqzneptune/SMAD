@@ -5,3 +5,4 @@
 ^docs$
 ^SMAD\.BiocCheck$
 ^.*\.tar\.gz$
+^\.github$
