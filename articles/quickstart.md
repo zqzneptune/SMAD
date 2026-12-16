@@ -97,8 +97,8 @@ head(scoreHG)
 
 ![](quickstart_files/figure-html/HG_output_figure-1.png)
 
-Noted that HG scoring implements matrix models which leads to
-significant increase of inferred protein-protein interactions.
+Note that HG scoring implements matrix models, which leads to a large
+increase in the number of inferred protein-protein interactions.
 
 ## Session information
 

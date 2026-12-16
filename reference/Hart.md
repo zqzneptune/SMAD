@@ -18,9 +18,9 @@ Hart(datInput)
 
 ## Value
 
-A dataframe consists of pairwise combindation of preys identified in the
-input with Hart scores indicating interacting probabilities computed
-from negative log transformed Hypergeometric test P-values.
+A dataframe of pairwise combinations of preys identified in the input,
+with Hart scores indicating interacting probabilities computed from
+negative log transformed hypergeometric test P-values.
 
 ## References
 

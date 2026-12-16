@@ -21,6 +21,6 @@ A data frame with 5000 rows and 5 variables
 
 - idPrey A unique identifier for the prey protein
 
-- countPrey Sepctra/Peptider count for the prey protein
+- countPrey Spectral/peptide count for the prey protein
 
 - lenPrey Protein length for the prey protein
