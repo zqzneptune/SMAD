@@ -6,3 +6,5 @@
 ^SMAD\.BiocCheck$
 ^.*\.tar\.gz$
 ^\.github$
+^_pkgdown\.yml$
+^pkgdown$

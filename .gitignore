@@ -13,3 +13,4 @@ src/*.dll
 /Meta/
 *.Rcheck
 *.tar.gz
+docs/

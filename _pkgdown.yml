@@ -1,0 +1,34 @@
+url: https://zqzneptune.github.io/SMAD/
+
+template:
+  bootstrap: 5
+
+home:
+  links:
+  - text: Bioconductor page
+    href: https://bioconductor.org/packages/SMAD
+
+reference:
+- title: Spoke-model scores (bait-prey)
+  desc: Score each prey against the bait it was pulled down with.
+  contents:
+  - CompPASS
+  - PE
+- title: Matrix-model scores (prey-prey)
+  desc: Score pairs of preys by how often they co-occur across runs.
+  contents:
+  - DICE
+  - Hart
+  - HG
+- title: Data
+  contents:
+  - TestDatInput
+
+articles:
+- title: Get started
+  navbar: ~
+  contents:
+  - quickstart
+
+news:
+  one_page: true
